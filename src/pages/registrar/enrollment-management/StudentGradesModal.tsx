@@ -32,7 +32,8 @@ export default function StudentGradesModal({
             open={open}
             onClose={onClose}
         >
-            <div className="p-4 pt-0">
+            {/* Long transcripts scroll inside the dialog, so its header and export buttons stay reachable */}
+            <div className="max-h-[75vh] overflow-y-auto p-4 pt-0">
                 {studentId && (
                     <TranscriptView
                         key={studentId}
