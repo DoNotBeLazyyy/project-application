@@ -1,4 +1,4 @@
-export const MANUAL_GRADE_TYPES = ['Essay', 'Short Answer', 'Fill in the Blank', 'File Upload'];
+export const MANUAL_GRADE_TYPES = ['Essay', 'Short Answer', 'Identification', 'Fill in the Blank', 'File Upload'];
 
 /**
  * Returns why the points typed for an answer cannot be saved, or an empty string when they can.

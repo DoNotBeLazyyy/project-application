@@ -80,7 +80,7 @@ const QUESTION_TEMPLATE_COLUMNS: CsvTemplateColumn[] = [
         key: 'question_text', label: 'Question Text', hint: 'Required. The question as students will see it', sample: 'What is the primary role of an operating system kernel?', aliases: ['question', 'prompt', 'item']
     },
     {
-        key: 'question_type', label: 'Question Type', hint: 'Required. One of: Multiple Choice | True or False | Short Answer | Essay | Fill in the Blank | Matching | File Upload (exact spelling)', sample: 'Multiple Choice', aliases: ['type', 'item_type']
+        key: 'question_type', label: 'Question Type', hint: 'Required. One of: Multiple Choice | True or False | Short Answer | Identification | Essay | Fill in the Blank | Matching | File Upload (exact spelling)', sample: 'Multiple Choice', aliases: ['type', 'item_type']
     },
     {
         key: 'points', label: 'Points', hint: 'Number greater than 0 (blank defaults to 1)', sample: '2', required: false, aliases: ['point', 'score', 'weight']
@@ -92,7 +92,7 @@ const QUESTION_TEMPLATE_COLUMNS: CsvTemplateColumn[] = [
         key: 'explanation', label: 'Explanation', hint: 'Optional explanation shown after grading', sample: 'The kernel manages core hardware and resource allocation.', required: false
     },
     {
-        key: 'choices', label: 'Choices', hint: 'Required for Multiple Choice, True or False and Matching: separate with | and mark each correct choice with * (e.g. True*|False). Leave blank for Short Answer, Essay, Fill in the Blank and File Upload', sample: 'Resource Management*|Web Browsing|Word Processing|Photo Editing', required: false, aliases: ['options', 'answers']
+        key: 'choices', label: 'Choices', hint: 'Required for Multiple Choice, True or False and Matching: separate with | and mark each correct choice with * (e.g. True*|False). Leave blank for Short Answer, Identification, Essay, Fill in the Blank and File Upload', sample: 'Resource Management*|Web Browsing|Word Processing|Photo Editing', required: false, aliases: ['options', 'answers']
     }
 ];
 

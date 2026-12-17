@@ -33,7 +33,7 @@ export default function AssessmentQuestionCard({
     }));
 
     const isChoiceBased = ['Multiple Choice', 'True or False', 'Matching'].includes(question.question_type);
-    const isTextBased = ['Short Answer', 'Essay', 'Fill in the Blank'].includes(question.question_type);
+    const isTextBased = ['Short Answer', 'Identification', 'Essay', 'Fill in the Blank'].includes(question.question_type);
     const requiredRules = question.is_required
         ? { required: REQUIRED_ANSWER_MESSAGE }
         : undefined;

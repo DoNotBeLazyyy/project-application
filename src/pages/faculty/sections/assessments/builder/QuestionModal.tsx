@@ -18,6 +18,7 @@ const QUESTION_TYPE_OPTIONS: { label: string; value: QuestionType }[] = [
     { label: 'Multiple Choice', value: 'Multiple Choice' },
     { label: 'True or False', value: 'True or False' },
     { label: 'Short Answer', value: 'Short Answer' },
+    { label: 'Identification', value: 'Identification' },
     { label: 'Essay', value: 'Essay' },
     { label: 'Fill in the Blank', value: 'Fill in the Blank' },
     { label: 'Matching', value: 'Matching' },

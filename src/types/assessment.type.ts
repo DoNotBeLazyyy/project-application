@@ -10,6 +10,7 @@ export type QuestionType =
     | 'Multiple Choice'
     | 'True or False'
     | 'Short Answer'
+    | 'Identification'
     | 'Essay'
     | 'Fill in the Blank'
     | 'Matching'
