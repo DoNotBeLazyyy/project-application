@@ -1,3 +1,0 @@
-section_title,section_sequence,section_description,target_mode,program_codes,is_active,suggestion_placeholder,question_text,question_type,is_required,min_rating,max_rating
-Pedagogical Mastery & Delivery,1,Evaluation of clarity and depth of course instruction,ALL,,TRUE,"Share constructive feedback on pedagogical delivery...",The professor explains technical concepts with exceptional clarity and structure.,Rating,TRUE,1,5
-Laboratory Mentorship & Guidance,2,Evaluation of practical hands-on assistance,ALL,,TRUE,"Suggestions for lab sessions...",The instructor provides timely guidance during laboratory programming exercises.,Rating,TRUE,1,5

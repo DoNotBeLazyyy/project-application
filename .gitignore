@@ -23,7 +23,7 @@ coverage
 TEST*.xml
 
 # Documentation exceptions from global ignore
-!*.md
+# (md files are no longer tracked)
 # NOTE: ~/.gitignore_global ignores /docs, and git will not descend into an
 # excluded directory - so the directory itself must be re-included FIRST.
 !/docs/
@@ -98,3 +98,17 @@ scratch/
 
 # Local DB snapshots (contain PII) - never commit
 backups/
+
+# --- Not shipped to the remote: docs, test data and evidence, DB scripts ---
+*.md
+*.docx
+*.csv
+screenshots/
+test-evidence-*/
+supabase/migrations/
+supabase/rollback/
+supabase/*.sql
+supabase/.temp/
+.claude/
+.antigravity/
+public/*_showcase.html
