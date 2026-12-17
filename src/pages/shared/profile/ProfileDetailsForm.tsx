@@ -115,7 +115,7 @@ export default function ProfileDetailsForm({
                 name: 'program_id',
                 options: programOptions,
                 type: 'select',
-                fieldProps: { helperText: 'Academic program assigned by the Registrar (read-only).' }
+                fieldProps: { helperText: 'Academic program assigned by the Dean (read-only).' }
             },
             {
                 disabled: true,
@@ -123,7 +123,7 @@ export default function ProfileDetailsForm({
                 name: 'year_level',
                 options: YEAR_LEVEL_OPTIONS,
                 type: 'select',
-                fieldProps: { helperText: 'Current academic level (assigned by Registrar / auto-updated with curriculum).' }
+                fieldProps: { helperText: 'Current academic level (assigned by the Dean / auto-updated with curriculum).' }
             }
         ]
         : [];

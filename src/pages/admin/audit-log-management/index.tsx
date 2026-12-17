@@ -193,7 +193,7 @@ export default function AuditLogManagement() {
 
             <CommonTableCard<AuditLogRow>
                 cardHeaderProps={{
-                    subheader: 'Immutable forensic audit trail tracking all system mutations, user provisioning, and transactional state diffs.',
+                    subheader: 'Tamper-resistant forensic audit trail tracking key system changes, user provisioning, and before/after record changes.',
                     title: 'Forensic Audit Logs'
                 }}
                 controls={{

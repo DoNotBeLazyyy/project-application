@@ -215,7 +215,7 @@ export default function AuditLogDetailContent({ row }: AuditLogDetailContentProp
                     </button>
                 </div>
                 <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                    Forensic Immutable Record
+                    Tamper-Resistant Forensic Record
                 </div>
             </div>
 
