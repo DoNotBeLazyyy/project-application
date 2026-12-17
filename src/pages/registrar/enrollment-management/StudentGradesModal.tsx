@@ -1,3 +1,4 @@
+import ModalCloseIcon from '@components/icons/ModalCloseIcon';
 import CommonModal from '@components/modal/CommonModal';
 import TranscriptView from '@pages/shared/records/TranscriptView';
 
@@ -22,6 +23,7 @@ export default function StudentGradesModal({
         <CommonModal
             cardProps={{
                 cardHeaderProps: {
+                    action: <ModalCloseIcon onClick={onClose} />,
                     subheader: 'View only. Grades are released through Grade Release.',
                     title: studentName
                         ? `Grades · ${studentName}`

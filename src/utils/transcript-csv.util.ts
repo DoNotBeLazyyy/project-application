@@ -16,6 +16,13 @@ function getRemarks(course: TranscriptCourse): string {
         : 'Failed';
 }
 
+// Term labels read like "1st Semester - Academic Year 2023-2024"; the CSV has its own School Year column
+function stripSchoolYear(termLabel: string, schoolYearLabel: string): string {
+    return termLabel.endsWith(` - ${schoolYearLabel}`)
+        ? termLabel.slice(0, -(schoolYearLabel.length + 3))
+        : termLabel;
+}
+
 function toCsvRow(values: (string | number | null | undefined)[]): string {
     return values.map(escapeCsvField)
         .join(',');
@@ -46,10 +53,11 @@ export function buildTranscriptCsv(transcript: StudentTranscript): string {
     ];
 
     for (const term of transcript.terms) {
+        const termName = stripSchoolYear(term.term_label, term.school_year_label);
         for (const course of term.courses) {
             lines.push(toCsvRow([
                 term.school_year_label,
-                term.term_label,
+                termName,
                 course.course_code,
                 course.course_title,
                 formatNumber(course.units),
@@ -57,7 +65,7 @@ export function buildTranscriptCsv(transcript: StudentTranscript): string {
                 getRemarks(course)
             ]));
         }
-        lines.push(toCsvRow([term.school_year_label, term.term_label, '', 'Term GWA', formatNumber(term.earned_units), formatGwa(term.term_gwa), '']));
+        lines.push(toCsvRow([term.school_year_label, termName, '', 'Term GWA', formatNumber(term.earned_units), formatGwa(term.term_gwa), '']));
     }
 
     lines.push('');
