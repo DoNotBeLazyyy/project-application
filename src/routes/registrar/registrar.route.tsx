@@ -41,6 +41,12 @@ export const registrarRoutes: RouteObject[] = [
             },
             {
                 element: lazyElement(function() {
+                    return import('@pages/registrar/curriculum-view');
+                }),
+                path: 'curriculum-view'
+            },
+            {
+                element: lazyElement(function() {
                     return import('@pages/shared/profile');
                 }),
                 path: 'profile'

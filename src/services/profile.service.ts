@@ -1,6 +1,7 @@
 import { supabase } from '@services/supabase.client';
 import { callRpc, CallRpcOptions } from '@services/supabase.wrapper';
 import { useLoadingStore } from '@stores/loading.store';
+import { showResultDialog } from '@stores/result-dialog.store';
 import { useToastStore } from '@stores/toast.store';
 import { ChangePasswordFormValues, MyProfile, ProfileFormValues } from '@type/profile.type';
 import { ServiceResult } from '@type/service.type';
@@ -173,8 +174,11 @@ export async function changeMyPassword(
             return { data: null, error: parsed };
         }
 
-        useToastStore.getState()
-            .showToast('Your password has been updated.', 'success');
+        showResultDialog({
+            variant: 'success',
+            title: 'Password changed',
+            message: 'Your password has been updated. Use the new password the next time you sign in.'
+        });
         return { data: null, error: null };
     }
     catch (err) {

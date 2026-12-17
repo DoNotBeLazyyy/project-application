@@ -6,6 +6,7 @@ import { getMyAccountStatus, logout } from '@services/auth.service';
 import { supabase } from '@services/supabase.client';
 import { callRpc } from '@services/supabase.wrapper';
 import { useAppStore } from '@stores/app.store';
+import { showResultDialog } from '@stores/result-dialog.store';
 import { Session } from '@supabase/supabase-js';
 import { SetPasswordFormValues } from '@type/user.type';
 import { clearAuthUrlError, isLinkSession, parseAuthUrlError } from '@utils/auth-error.util';
@@ -194,6 +195,11 @@ export default function SetPasswordPage() {
                 await callRpc('fn_activate_user', undefined, { silent: true });
             }
             await logout();
+            showResultDialog({
+                variant: 'success',
+                title: 'Password changed',
+                message: 'Your new password is saved. Sign in with it now.'
+            });
             navigate('/login', { state: { passwordResetSuccess: true } });
             return;
         }
@@ -206,6 +212,11 @@ export default function SetPasswordPage() {
         }
 
         await logout();
+        showResultDialog({
+            variant: 'success',
+            title: 'Account activated',
+            message: 'Your password is set and your account is ready. Sign in with your email and new password.'
+        });
         navigate('/login', { state: { activationSuccess: true } });
     }
 

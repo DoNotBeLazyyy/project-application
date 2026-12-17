@@ -18,7 +18,7 @@ import {
 } from '@phosphor-icons/react';
 import { getPrograms } from '@services/program/program.service';
 import { assignMyProgram, getCurriculumAudit } from '@services/records.service';
-import { registrarAssignStudentProgramAndYear } from '@services/registrar-verification.service';
+import { deanAssignStudentProgramAndYear } from '@services/registrar-verification.service';
 import { CurriculumAudit, CurriculumCourse, CurriculumCourseStatus, CurriculumYearLevel } from '@type/records.type';
 import { formatGrade } from '@utils/grade-display.util';
 import { useEffect, useState } from 'react';
@@ -231,7 +231,7 @@ export default function CurriculumAuditView({ studentId }: CurriculumAuditViewPr
         setIsAssigning(true);
         let error: unknown = null;
         if (studentId) {
-            const result = await registrarAssignStudentProgramAndYear(studentId, selectedProgramId, selectedYearLevel);
+            const result = await deanAssignStudentProgramAndYear(studentId, selectedProgramId, selectedYearLevel);
             error = result.error;
         }
         else {

@@ -15,6 +15,7 @@ import MenuItem from '@mui/material/MenuItem';
 import { useSchoolYearOptions } from '@pages/admin/school-year-management/use-school-year-options';
 import { useTermTypeOptions } from '@pages/admin/term-management/type/use-term-type-options';
 import DeanNoDepartmentBanner from '@pages/dean/components/DeanNoDepartmentBanner';
+import { generateCurriculumCsv, getCurriculumCsvFilename } from '@pages/dean/curriculum-map-management/curriculum-csv';
 import CurriculumMapForm from '@pages/dean/curriculum-map-management/CurriculumMapForm';
 import CurriculumPrintSheet from '@pages/dean/curriculum-map-management/CurriculumPrintSheet';
 import CurriculumTermTable from '@pages/dean/curriculum-map-management/CurriculumTermTable';
@@ -24,7 +25,7 @@ import { useCurriculumMapGrouped } from '@pages/dean/curriculum-map-management/u
 import { useElectiveTracks } from '@pages/dean/curriculum-map-management/use-elective-tracks';
 import { useProgramOptions } from '@pages/dean/program-management/use-program-options';
 import {
-    DotsThreeVerticalIcon, ListBulletsIcon, PlusIcon, PrinterIcon, TrashIcon, UploadSimpleIcon
+    DotsThreeVerticalIcon, FileCsvIcon, ListBulletsIcon, PlusIcon, PrinterIcon, TrashIcon, UploadSimpleIcon
 } from '@phosphor-icons/react';
 import { getCourses, listCourses } from '@services/course/course.service';
 import { createCurriculumMapEntry, deleteCurriculumMapEntry, getCurriculumMap, updateCurriculumMapEntry } from '@services/curriculum-map.service';
@@ -32,6 +33,7 @@ import { getProgramById } from '@services/program/program.service';
 import { useToastStore } from '@stores/toast.store';
 import { BulkImportResult, CsvTemplateColumn } from '@type/bulk-import.type';
 import { CurriculumMapEntry, CurriculumMapFormValues } from '@type/curriculum-map.type';
+import { exportCsvFile } from '@utils/file.util';
 import { DEFAULT_FORM_OPTIONS, formErrors } from '@utils/form.util';
 import {
     useCallback, useEffect, useMemo, useRef, useState
@@ -1002,6 +1004,15 @@ export default function CurriculumMapManagement({
 
     const shouldHideProgramSelect = hideProgramSelect || Boolean(programId);
 
+    function handleExportCsv() {
+        if (entries.length === 0) {
+            showToast('There is no curriculum to export yet.', 'info');
+            return;
+        }
+        const csvContent = generateCurriculumCsv(grouped, selectedProgram?.label, selectedSchoolYear?.label);
+        exportCsvFile(getCurriculumCsvFilename(selectedProgram?.code, selectedSchoolYear?.label), csvContent);
+    }
+
     return (
         <CommonCard className="h-full">
             <div className="flex flex-col gap-4 h-full min-h-0 overflow-hidden">
@@ -1102,6 +1113,17 @@ export default function CurriculumMapManagement({
                                     <PrinterIcon size={18} />
                                 </ListItemIcon>
                                 <ListItemText>Print Curriculum</ListItemText>
+                            </MenuItem>
+                            <MenuItem
+                                disabled={entries.length === 0}
+                                onClick={() => {
+                                    handleCloseMenu(); handleExportCsv();
+                                }}
+                            >
+                                <ListItemIcon>
+                                    <FileCsvIcon size={18} />
+                                </ListItemIcon>
+                                <ListItemText>Export CSV</ListItemText>
                             </MenuItem>
                             {!readOnly && entries.length > 0 && [
                                 <Divider key="clear-divider" />,

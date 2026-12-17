@@ -13,8 +13,8 @@ function jsonResponse(body: Record<string, unknown>, status: number): Response {
     });
 }
 
-function failure(message: string, status: number, detail?: unknown): Response {
-    return jsonResponse({ success: false, message, detail }, status);
+function failure(message: string, status: number, detail?: unknown, extra?: Record<string, unknown>): Response {
+    return jsonResponse({ success: false, message, detail, ...extra }, status);
 }
 
 function success(data: Record<string, unknown>, message?: string): Response {
@@ -25,6 +25,9 @@ function success(data: Record<string, unknown>, message?: string): Response {
 function describeInviteError(message: string): string {
     if (/rate limit/i.test(message)) {
         return 'Email rate limit reached. Supabase allows only a few invitation emails per hour on the free plan. Try this row again later.';
+    }
+    if (/already been registered|already registered|already exists/i.test(message)) {
+        return 'This email is already registered to another account.';
     }
     return message;
 }
@@ -115,6 +118,40 @@ Deno.serve(async (request: Request): Promise<Response> => {
         return new Set((roleRows ?? []).map((row: { code: string }) => row.code));
     }
 
+    interface ExistingAccount {
+        code: 'EMAIL_DEACTIVATED' | 'EMAIL_REGISTERED';
+        message: string;
+        user_id: string;
+    }
+
+    // An email already on an account (active, invited or deactivated) cannot be invited again;
+    // a deactivated account is reactivated instead, so its records stay linked
+    async function findExistingAccount(email: string): Promise<ExistingAccount | null> {
+        const { data: rows } = await adminClient
+            .from('users')
+            .select('id, first_name, last_name, status')
+            .ilike('email', email.trim().replace(/[\\%_]/g, '\\$&'))
+            .is('deleted_at', null)
+            .limit(1);
+        const row = (rows ?? [])[0] as { id: string; first_name: string | null; last_name: string | null; status: string | null } | undefined;
+        if (!row) {
+            return null;
+        }
+        const name = `${row.first_name ?? ''} ${row.last_name ?? ''}`.trim() || 'an existing user';
+        if (row.status === 'Inactive') {
+            return {
+                code: 'EMAIL_DEACTIVATED',
+                message: `This email belongs to a deactivated account (${name}). Reactivate it from User Management (filter: Inactive) instead of creating a new account.`,
+                user_id: row.id
+            };
+        }
+        return {
+            code: 'EMAIL_REGISTERED',
+            message: `This email is already registered to ${name}.`,
+            user_id: row.id
+        };
+    }
+
     let body: RequestBody;
     try {
         body = await request.json();
@@ -140,6 +177,14 @@ Deno.serve(async (request: Request): Promise<Response> => {
         }
         if (!validRoleCodes.has(role_code)) {
             return failure(`Invalid role code: ${role_code}`, 400);
+        }
+
+        const existingAccount = await findExistingAccount(email);
+        if (existingAccount) {
+            return failure(existingAccount.message, 409, undefined, {
+                code: existingAccount.code,
+                user_id: existingAccount.user_id
+            });
         }
 
         const { data: inviteData, error: inviteError } = await adminClient.auth.admin.inviteUserByEmail(email, {
@@ -272,6 +317,12 @@ Deno.serve(async (request: Request): Promise<Response> => {
             if (Date.now() - startedAt > BULK_TIME_BUDGET_MS) {
                 stopReason = 'The import ran out of time. Import the remaining rows again.';
                 errors.push(`${user.email}: Not sent. ${stopReason}`);
+                continue;
+            }
+
+            const existingAccount = await findExistingAccount(user.email);
+            if (existingAccount) {
+                errors.push(`${user.email}: ${existingAccount.message}`);
                 continue;
             }
 

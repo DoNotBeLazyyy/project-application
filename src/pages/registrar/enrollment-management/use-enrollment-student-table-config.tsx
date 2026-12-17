@@ -1,4 +1,6 @@
 import { CommonBadgeStatus } from '@components/badge/CommonBadgeStatus';
+import CommonButton from '@components/button/CommonButton';
+import { ExamIcon } from '@phosphor-icons/react';
 import { EnrollmentStudentRow, StudentStatus } from '@type/enrollment.type';
 import { MobileCardColDef } from '@type/table.type';
 import { useMemo } from 'react';
@@ -11,7 +13,7 @@ const STUDENT_STATUS_VARIANT_MAP: Record<StudentStatus, 'success' | 'error' | 'w
     Expelled: 'error'
 };
 
-export function useEnrollmentStudentTableConfig() {
+export function useEnrollmentStudentTableConfig(onViewGrades?: (row: EnrollmentStudentRow) => void) {
     const columnDefs = useMemo<MobileCardColDef[]>(function() {
         return [
             {
@@ -85,9 +87,34 @@ export function useEnrollmentStudentTableConfig() {
                         />
                     </div>
                 )
-            }
+            },
+            ...(onViewGrades
+                ? [{
+                    colId: 'view_grades',
+                    flex: 1,
+                    headerName: 'Grades',
+                    mobileCard: 'hidden' as const,
+                    sortable: false,
+                    cellRenderer: (params: { data: EnrollmentStudentRow }) => (
+                        <div className="flex h-full items-center">
+                            <CommonButton
+                                size="small"
+                                startIcon={<ExamIcon size={16} />}
+                                variant="text"
+                                onClick={(event) => {
+                                    // Opening grades must not also open the enrollment workspace
+                                    event.stopPropagation();
+                                    onViewGrades(params.data);
+                                }}
+                            >
+                                View
+                            </CommonButton>
+                        </div>
+                    )
+                }]
+                : [])
         ];
-    }, []);
+    }, [onViewGrades]);
 
     return { columnDefs };
 }

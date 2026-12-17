@@ -1,4 +1,4 @@
-import { callFunction, callRpc } from '@services/supabase.wrapper';
+import { callFunction, callRpc, CallRpcOptions } from '@services/supabase.wrapper';
 import { BulkImportResult } from '@type/bulk-import.type';
 import { CommonListResDto, SortStringDto } from '@type/http.type';
 import { ServiceResult } from '@type/service.type';
@@ -27,7 +27,7 @@ export async function listUsers(
     });
 }
 
-export async function inviteSingleUser(params: InviteUserParams): Promise<ServiceResult<null>> {
+export async function inviteSingleUser(params: InviteUserParams, options?: CallRpcOptions): Promise<ServiceResult<null>> {
     return callFunction<null>('admin-user-provision', {
         action: 'invite_single_user',
         // fn_provision_single_user stores names and email as given, so trim here like updateUser's caller does
@@ -37,7 +37,7 @@ export async function inviteSingleUser(params: InviteUserParams): Promise<Servic
         role_code: params.role_code,
         department_id: params.department_id || null,
         redirect_to: `${window.location.origin}/set-password`
-    });
+    }, options);
 }
 
 export async function resendInvite(email: string): Promise<ServiceResult<null>> {
@@ -56,12 +56,12 @@ export async function resetUserPassword(email: string): Promise<ServiceResult<nu
     });
 }
 
-export async function deactivateUsers(userIds: string[]): Promise<ServiceResult<null>> {
-    return callRpc<null>('fn_bulk_delete_users', { p_user_ids: userIds });
+export async function deactivateUsers(userIds: string[], options?: CallRpcOptions): Promise<ServiceResult<null>> {
+    return callRpc<null>('fn_bulk_delete_users', { p_user_ids: userIds }, options);
 }
 
-export async function reactivateUsers(userIds: string[]): Promise<ServiceResult<null>> {
-    return callRpc<null>('fn_bulk_reactivate_users', { p_user_ids: userIds });
+export async function reactivateUsers(userIds: string[], options?: CallRpcOptions): Promise<ServiceResult<null>> {
+    return callRpc<null>('fn_bulk_reactivate_users', { p_user_ids: userIds }, options);
 }
 
 export async function updateUser(

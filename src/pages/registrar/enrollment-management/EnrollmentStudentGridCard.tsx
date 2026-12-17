@@ -11,7 +11,7 @@ export interface EnrollmentStudentGridCardProps {
     isSelected: boolean;
     onToggleSelect: VoidFunction;
     onManage: (id: string) => void;
-    onAssignProgram?: (row: EnrollmentStudentRow) => void;
+    onViewGrades?: (row: EnrollmentStudentRow) => void;
 }
 
 /**
@@ -27,7 +27,7 @@ export default function EnrollmentStudentGridCard({
     isSelected,
     onToggleSelect,
     onManage,
-    onAssignProgram
+    onViewGrades
 }: EnrollmentStudentGridCardProps) {
     function handleCopy(text: string, message: string) {
         if (navigator?.clipboard?.writeText) {
@@ -49,18 +49,18 @@ export default function EnrollmentStudentGridCard({
             ),
             onClick: () => onManage(row.id)
         },
-        ...(onAssignProgram
+        ...(onViewGrades
             ? [
                 {
-                    key: 'assign_program',
-                    label: 'Assign Program & Year',
+                    key: 'view_grades',
+                    label: 'View Grades',
                     icon: (
                         <GraduationCapIcon
                             size={18}
                             weight="bold"
                         />
                     ),
-                    onClick: () => onAssignProgram(row)
+                    onClick: () => onViewGrades(row)
                 }
             ]
             : []),

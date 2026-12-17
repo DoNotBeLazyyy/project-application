@@ -149,7 +149,7 @@ Key architectural strengths to present to the panel:
 5. **Rubric Grading Studio with Inline Student Submission & Clickable Link Preview:** `RubricGradingPanel` displays the student's actual submitted work, text responses, and clickable external URLs (`LinkifiedText`) directly alongside the multi-criterion rubric scoresheet, while quizzes and standard assessments support rapid grading with optional feedback.
 6. **Dual-Key Grade Release Mechanism & Duplicate Release Prevention:** Faculty computes grades with automated transmutation; grades are submitted with an irreversible anti-tamper lock and released only after Registrar clearance. Database trigger `prevent_duplicate_grade_release` guarantees immutable grade state transitions, and the Student Grade Breakdown page accurately formats component scores with full vertical scrolling.
 7. **Two-Step Mobile-Friendly Student Faculty Evaluation Suite:** Evaluation experience features a dedicated Step 1 (Faculty Selection & 5-point Likert Scale Guide with qualitative criteria descriptors) and Step 2 (Responsive Evaluation Matrix & Constructive Comments), unlocking student subject grades once completed.
-8. **Student Self-Service Degree Program Classification:** Students who do not have an assigned academic program can immediately select and initialize their degree program & year level directly from their dashboard and curriculum checklist (`/student/curriculum`), complementing administrative assignment by the Registrar.
+8. **Student Self-Service Degree Program Classification:** Students who do not have an assigned academic program can immediately select and initialize their degree program & year level directly from their dashboard and curriculum checklist (`/student/curriculum`), complementing the official assignment by the Dean (`/dean/student-program-assignment`).
 9. **Automated Academic Progression Engine:** Automatically scans completed curriculum courses and promotes passing students from Year 1 to Year 2 upon school year rollover.
 10. **Context-Aware AI Assistant Drawer:** Conversational AI dynamically grounded in the active user's role, permissions, and enrolled courses.
 11. **Universal Multi-Step Wizards & Bulk CSV Pipelines:** Built-in guided step-by-step wizards and CSV batch importers across 10 modules with automated code derivation.
@@ -217,7 +217,7 @@ Navigate to `/admin/users` via the sidebar (under **OVERVIEW**).
    * **Last Name:** `Hanma`
    * **Email:** `hbaki386@gmail.com`
    * **Role:** Select `Student`
-   *(Architectural Context: Base scholar identity is provisioned here. Degree program assignment, year level standing, and section enrollment are officially managed by the University Registrar in Phase 3.2-3.4 or student self-service).*
+   *(Architectural Context: Base scholar identity is provisioned here. Degree program and year level are assigned by the Dean of the program's department (`/dean/student-program-assignment`); section enrollment is managed by the University Registrar in Phase 3.2-3.4).*
 3. Click **Save / Submit** (loading state protects against rapid duplicate requests).
 4. **Search & Filter Verification:**
    * Search `hbaki` ➔ Row renders: *Baki Hanma*, role `Student`.
@@ -1000,7 +1000,7 @@ Navigate to `/registrar/enrollment-management` via sidebar **Section Enrollments
    * **Effective School Year:** Verified as **`Academic Year 2027–2028`**.
 4. Click **Assign Program** (button enforces loading state while updating academic records). Baki Hanma is now officially classified as an active 1st Year BSIT student and cleared for section enrollment.
    > [!NOTE]
-   > **Dual-Path Program Classification Architecture:** In addition to administrative classification by the Registrar, students with unassigned degree programs are immediately prompted on their Student Dashboard to self-select their academic program and year level directly inside the Curriculum Checklist (`/student/curriculum`), enabling seamless self-onboarding.
+   > **Dual-Path Program Classification Architecture:** In addition to official classification by the Dean, students with unassigned degree programs are immediately prompted on their Student Dashboard to self-select their academic program and year level directly inside the Curriculum Checklist (`/student/curriculum`), enabling seamless self-onboarding.
 
 ---
 
@@ -1256,7 +1256,7 @@ Navigate to `/faculty/calendar` via sidebar **Calendar** (under **OVERVIEW**).
    * `fn_complete_user_profile` atomically sets `profile_completed = true` and **automatically provisions the `public.students` record** with system-generated Student Number **`2026-0001`** (`year_level = 1`, `program_id = NULL`), immediately refreshing the Student Dashboard!
 5. Student Dashboard displays enrolled course **`IT101-001`** (Prof. Julius Tolentino) and upcoming deadlines.
    > [!TIP]
-   > **Student Self-Service Program Assignment Notice:** If a new student logs in before the Registrar has assigned their degree program, a conspicuous alert banner displays: *"Academic Program Not Assigned"*, accompanied by a direct button **"Go to Curriculum Checklist"**. Clicking this button directs the student to `/student/curriculum` to self-select their degree program (e.g. BSIT) and year level, immediately initializing their curriculum checklist.
+   > **Student Self-Service Program Assignment Notice:** If a new student logs in before the Dean has assigned their degree program, a conspicuous alert banner displays: *"Academic Program Not Assigned"*, accompanied by a direct button **"Go to Curriculum Checklist"**. Clicking this button directs the student to `/student/curriculum` to self-select their degree program (e.g. BSIT) and year level, immediately initializing their curriculum checklist.
 
 ---
 
@@ -1586,7 +1586,8 @@ Use this quick-reference matrix during the live presentation to test every table
 | **Dean** | `/dean/section-management` | Multi-Step Wizard | Click `+ Add Section` | Launches 3-step overview, schedule, and schema wizard. |
 | **Dean** | `/dean/faculty-load` | Multi-Step Wizard | Click `Manage Load` | Launches 3-step workload, section, and live conflict evaluation. |
 | **Dean** | Any Dean Page | AI Assistant Drawer | Prompt: *"Where do I review faculty loading?"* | AI explains faculty load and timetable collision criteria. |
-| **Registrar** | `/registrar/enrollment-management` | Row Action Menu | Click `Assign Program & Year` | Opens program classification and year-level assignment modal with loading state. |
+| **Dean** | `/dean/student-program-assignment` | Row Click | Click a student | Opens program classification and year-level assignment modal (own department's programs only). |
+| **Registrar** | `/registrar/enrollment-management` | Row Action / Grades column | Click `View Grades` | Opens the student's official transcript (view only) with `Export CSV` and `Print / Save as PDF`. |
 | **Registrar** | `/registrar/enrollment-management` | Workspace Modal | Click `Edit` on Student | Opens enrollment workspace to enroll student into sections. |
 | **Registrar** | `/registrar/enrollment-management` | Toolbar Button | Click `Upload CSV` | Opens batch student enrollment CSV processor. |
 | **Registrar** | `/registrar/student-verification` | Request Modal | Click on Student Request | Displays side-by-side comparison for student profile update approval (`fn_approve_student_profile_request`). |

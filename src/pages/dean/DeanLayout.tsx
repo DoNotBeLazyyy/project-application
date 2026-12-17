@@ -1,6 +1,6 @@
 import RoleShell from '@components/layout/RoleShell';
 import {
-    BookOpenTextIcon, CalendarIcon, CertificateIcon, ChalkboardTeacherIcon, HouseIcon, MegaphoneIcon, StepsIcon, TagIcon, UsersThreeIcon
+    BookOpenTextIcon, CalendarIcon, CertificateIcon, ChalkboardTeacherIcon, HouseIcon, MegaphoneIcon, StepsIcon, StudentIcon, TagIcon, UsersThreeIcon
 } from '@phosphor-icons/react';
 import { SideBarSection } from '@type/sidebar.types';
 import { useMemo } from 'react';
@@ -37,6 +37,12 @@ export default function DeanLayout() {
                     isActive: pathname.startsWith('/dean/faculty-load'),
                     label: 'Faculty Loading',
                     onClick: () => navigate('/dean/faculty-load')
+                },
+                {
+                    icon: <StudentIcon size={18} />,
+                    isActive: pathname === '/dean/student-program-assignment',
+                    label: 'Student Program & Year',
+                    onClick: () => navigate('/dean/student-program-assignment')
                 }
             ]
         },

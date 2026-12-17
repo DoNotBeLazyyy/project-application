@@ -15,7 +15,9 @@ tabs:
 - Assessments: create quizzes, exams and activities, add questions (or import them from CSV),
   attach a rubric, publish, and open Submissions to grade.
 - Gradebook: the grading components and weights per grading period, and each student's grades.
-  Submit the final grades to the Registrar from here.
+  Submit the final grades to the Registrar from here. A component with no graded work yet (for
+  example no quizzes given) is not counted: its weight is redistributed to the other components.
+  An assessment that closed without a submission still counts as 0.
 - Attendance: create a session for a class meeting and mark each student Present, Late, Excused or
   Absent; reopen a past session to correct it.
 - Class Roster: the enrolled students with their standing; open a student for details.

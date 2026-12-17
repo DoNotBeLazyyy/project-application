@@ -226,16 +226,23 @@ export default function GradingTab({
     }
 
     /**
-     * Components with no submitted work yet. They still count as 0% (a missed exam must not raise
-     * the grade), so the sheet labels the grade "in progress" and Calculate/Submit warn first.
+     * Components with no work to count yet: no published item has submissions or has closed.
+     * fn_calculate_final_grade waives these and redistributes their weight to the others. An
+     * item that closed without a submission counts as missed (0), so it is not "empty".
      */
     const emptyComponentNames = useMemo(function() {
+        const now = Date.now();
+
         return components
             .filter(function(component) {
                 return !assessments.some(function(assessment) {
+                    const closesAt = assessment.closes_at ?? assessment.due_at;
+                    const hasClosed = Boolean(closesAt) && new Date(closesAt as string)
+                        .getTime() < now;
+
                     return assessment.grading_component_id === component.id
                         && assessment.is_published
-                        && assessment.submission_count > 0;
+                        && (assessment.submission_count > 0 || hasClosed);
                 });
             })
             .map((component) => component.name);

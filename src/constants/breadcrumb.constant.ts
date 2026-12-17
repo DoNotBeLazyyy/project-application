@@ -33,6 +33,7 @@ export const BREADCRUMB_SEGMENT_LABELS: Record<string, string> = {
     'curriculum-map-management': 'Curriculum Maps',
     'section-management': 'Sections',
     'faculty-load': 'Faculty Loading',
+    'student-program-assignment': 'Student Program & Year',
     'schedule-conflicts': 'Schedule Conflicts',
 
     // Faculty Pages
@@ -49,6 +50,7 @@ export const BREADCRUMB_SEGMENT_LABELS: Record<string, string> = {
     'grade-release': 'Grade Release',
     'student-verification': 'Student Profile Verification',
     'registrar-logs': 'Registrar Logs',
+    'curriculum-view': 'Program Curriculum',
 
     // Student Pages
     schedule: 'Class Schedule',

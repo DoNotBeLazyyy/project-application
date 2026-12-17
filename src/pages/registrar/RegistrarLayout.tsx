@@ -1,6 +1,6 @@
 import RoleShell from '@components/layout/RoleShell';
 import {
-    CalendarIcon, HouseIcon, MegaphoneIcon, ScrollIcon, SealCheckIcon, UserCheckIcon, UserPlusIcon
+    BooksIcon, CalendarIcon, HouseIcon, MegaphoneIcon, ScrollIcon, SealCheckIcon, UserCheckIcon, UserPlusIcon
 } from '@phosphor-icons/react';
 import { SideBarSection } from '@type/sidebar.types';
 import { useMemo } from 'react';
@@ -59,6 +59,12 @@ export default function RegistrarLayout() {
                     isActive: pathname === '/registrar/registrar-logs',
                     label: 'Registrar Logs',
                     onClick: () => navigate('/registrar/registrar-logs')
+                },
+                {
+                    icon: <BooksIcon size={18} />,
+                    isActive: pathname === '/registrar/curriculum-view',
+                    label: 'Program Curriculum',
+                    onClick: () => navigate('/registrar/curriculum-view')
                 }
             ]
         },

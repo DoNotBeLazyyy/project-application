@@ -3,13 +3,16 @@ import CommonButton from '@components/button/CommonButton';
 import InstitutionLogo from '@components/logo/InstitutionLogo';
 import {
     CalendarDotsIcon,
+    FileCsvIcon,
     GraduationCapIcon,
     PrinterIcon,
     StudentIcon
 } from '@phosphor-icons/react';
 import { getStudentTranscript } from '@services/records.service';
 import { StudentTranscript, TranscriptCourse } from '@type/records.type';
+import { exportCsvFile } from '@utils/file.util';
 import { formatGrade, formatGwa } from '@utils/grade-display.util';
+import { buildTranscriptCsv } from '@utils/transcript-csv.util';
 import { useEffect, useState } from 'react';
 
 interface TranscriptViewProps {
@@ -53,6 +56,13 @@ export default function TranscriptView({ studentId }: TranscriptViewProps) {
         window.print();
     }
 
+    function handleExportCsv() {
+        if (!transcript?.success) return;
+
+        const studentNumber = transcript.student.student_number || 'student';
+        exportCsvFile(`${studentNumber}_grade_report.csv`, buildTranscriptCsv(transcript));
+    }
+
     if (!isLoaded) {
         return (
             <div className="py-16 text-center text-slate-500 dark:text-slate-400 text-sm">
@@ -93,14 +103,24 @@ export default function TranscriptView({ studentId }: TranscriptViewProps) {
                         Released official grades across all enrolled terms.
                     </span>
                 </div>
-                <CommonButton
-                    size="small"
-                    startIcon={<PrinterIcon size={16} />}
-                    variant="outlined"
-                    onClick={handlePrint}
-                >
-                    Print Report
-                </CommonButton>
+                <div className="flex flex-wrap gap-2">
+                    <CommonButton
+                        size="small"
+                        startIcon={<FileCsvIcon size={16} />}
+                        variant="outlined"
+                        onClick={handleExportCsv}
+                    >
+                        Export CSV
+                    </CommonButton>
+                    <CommonButton
+                        size="small"
+                        startIcon={<PrinterIcon size={16} />}
+                        variant="outlined"
+                        onClick={handlePrint}
+                    >
+                        Print / Save as PDF
+                    </CommonButton>
+                </div>
             </div>
 
             <div className="flex flex-col gap-5 print-area">

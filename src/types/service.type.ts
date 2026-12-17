@@ -2,6 +2,8 @@ export interface ServiceErrorProps {
     message: string;
     code: string | null;
     status: number | null;
+    // Extra fields a server function sent with its error, e.g. the user_id of a matching account
+    details?: Record<string, unknown>;
 }
 
 export interface ServiceResult<T> {

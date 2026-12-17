@@ -6,8 +6,8 @@ import { useTermOptions } from '@hooks/use-term-options';
 import EnrollmentStudentFilterForm from '@pages/registrar/enrollment-management/EnrollmentStudentFilterForm';
 import EnrollmentStudentGridCard from '@pages/registrar/enrollment-management/EnrollmentStudentGridCard';
 import EnrollmentWorkspaceModal from '@pages/registrar/enrollment-management/EnrollmentWorkspaceModal';
+import StudentGradesModal from '@pages/registrar/enrollment-management/StudentGradesModal';
 import { useEnrollmentStudentTableConfig } from '@pages/registrar/enrollment-management/use-enrollment-student-table-config';
-import AssignProgramModal from '@pages/shared/records/AssignProgramModal';
 import { bulkEnrollStudents, getEnrollmentTargetTerm, listEnrollmentStudents } from '@services/enrollment.service';
 import { CsvTemplateColumn } from '@type/bulk-import.type';
 import { EnrollmentBulkRow, EnrollmentStudentFilterValues, EnrollmentStudentRow } from '@type/enrollment.type';
@@ -64,7 +64,7 @@ export default function EnrollmentManagement() {
     const [isBulkImportOpen, setIsBulkImportOpen] = useState(false);
     const [isWorkspaceOpen, setIsWorkspaceOpen] = useState(false);
     const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
-    const [assignModalStudent, setAssignModalStudent] = useState<EnrollmentStudentRow | null>(null);
+    const [gradesStudent, setGradesStudent] = useState<EnrollmentStudentRow | null>(null);
     const [targetTermId, setTargetTermId] = useState<string | null>(null);
     const [targetTermLabel, setTargetTermLabel] = useState('');
     const { isLoaded: isTermsLoaded, termOptions } = useTermOptions();
@@ -117,7 +117,7 @@ export default function EnrollmentManagement() {
         setRefreshKey((previous) => previous + 1);
     }
 
-    const { columnDefs } = useEnrollmentStudentTableConfig();
+    const { columnDefs } = useEnrollmentStudentTableConfig(setGradesStudent);
 
     async function fetchStudents(
         page: number,
@@ -200,9 +200,9 @@ export default function EnrollmentManagement() {
                         <EnrollmentStudentGridCard
                             isSelected={isSelected}
                             row={item}
-                            onAssignProgram={(target) => setAssignModalStudent(target)}
                             onManage={handleOpenWorkspace}
                             onToggleSelect={onToggleSelect}
+                            onViewGrades={(target) => setGradesStudent(target)}
                         />
                     );
                 }}
@@ -245,21 +245,12 @@ export default function EnrollmentManagement() {
                 })}
                 onSuccess={handleRefresh}
             />
-            {assignModalStudent && (
-                <AssignProgramModal
-                    currentProgramId={assignModalStudent.program_id}
-                    currentProgramName={assignModalStudent.program_name}
-                    currentYearLevel={assignModalStudent.year_level}
-                    currentYearLevelOverridden={Boolean(assignModalStudent.year_level_overridden)}
-                    open={Boolean(assignModalStudent)}
-                    studentId={assignModalStudent.id}
-                    onClose={() => setAssignModalStudent(null)}
-                    onSuccess={() => {
-                        setAssignModalStudent(null);
-                        handleRefresh();
-                    }}
-                />
-            )}
+            <StudentGradesModal
+                open={Boolean(gradesStudent)}
+                studentId={gradesStudent?.id ?? null}
+                studentName={gradesStudent?.student_name}
+                onClose={() => setGradesStudent(null)}
+            />
         </div>
     );
 }

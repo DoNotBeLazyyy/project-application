@@ -94,7 +94,7 @@ export async function cancelMyProfileRequest(
     });
 }
 
-export async function registrarAssignStudentProgramAndYear(
+export async function deanAssignStudentProgramAndYear(
     studentId: string,
     programId: string,
     yearLevel?: number | null,
@@ -102,7 +102,7 @@ export async function registrarAssignStudentProgramAndYear(
     reason?: string | null
 ): Promise<ServiceResult<{ success: boolean; message?: string; year_level?: number }>> {
     return callRpc<{ success: boolean; message?: string; year_level?: number }>(
-        'fn_registrar_assign_student_program_and_year',
+        'fn_dean_assign_student_program_and_year',
         {
             p_is_override: isOverride,
             p_program_id: programId,

@@ -10,7 +10,7 @@ import { useFormDraft } from '@hooks/use-form-draft';
 import { ArrowsClockwiseIcon } from '@phosphor-icons/react';
 import { getPrograms } from '@services/program/program.service';
 import { shiftStudentProgram } from '@services/records.service';
-import { registrarAssignStudentProgramAndYear, syncStudentYearLevel } from '@services/registrar-verification.service';
+import { deanAssignStudentProgramAndYear, syncStudentYearLevel } from '@services/registrar-verification.service';
 import { useToastStore } from '@stores/toast.store';
 import { ProgramOptionWithDuration } from '@type/program/program.type';
 import { useEffect, useMemo, useState } from 'react';
@@ -187,7 +187,7 @@ export default function AssignProgramModal({
         let error: unknown = null;
 
         if (studentId) {
-            const res = await registrarAssignStudentProgramAndYear(
+            const res = await deanAssignStudentProgramAndYear(
                 studentId,
                 values.selectedProgramId,
                 yearLevel,
@@ -236,7 +236,7 @@ export default function AssignProgramModal({
                             : 'Assign Academic Program & Year Level'),
                         subheader: currentProgramName
                             ? `Currently assigned: ${currentProgramName} (Year ${currentYearLevel ?? 1})`
-                            : 'Assign degree program and year level under Registrar supervision.'
+                            : 'Assign the degree program and year level. The Dean manages this for their department.'
                     }
                 }}
                 open={open}
@@ -274,7 +274,7 @@ export default function AssignProgramModal({
                             name="isOverride"
                         />
                         <p className="text-xs text-(--mui-palette-text-secondary) m-0 ml-7">
-                            When unchecked, the student&apos;s year level will automatically update when they complete all required curriculum subjects. Check this if the Registrar needs to manually override or hold the year level.
+                            When unchecked, the student&apos;s year level will automatically update when they complete all required curriculum subjects. Check this if the Dean needs to manually override or hold the year level.
                         </p>
                     </div>
 

@@ -238,13 +238,16 @@ async function parseFunctionError(error: unknown): Promise<ServiceErrorProps> {
         : null;
 
     try {
-        const payload = await response.json() as { message?: string };
+        const payload = await response.json() as { message?: string; code?: string } & Record<string, unknown>;
         return {
             message: typeof payload?.message === 'string'
                 ? payload.message
                 : 'The service is unavailable right now.',
-            code: null,
-            status
+            code: typeof payload?.code === 'string'
+                ? payload.code
+                : null,
+            status,
+            details: payload ?? undefined
         };
     }
     catch {

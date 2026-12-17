@@ -241,10 +241,12 @@ export default function GradeBreakdownPage() {
                                 How this grade was computed
                             </span>
                             <span className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                                {`Each component score is calculated from your earned assessment points against total component points and scaled by the component weight (${breakdown.total_component_weight} total component points). Together they give your Raw Grade of ${formatScore(breakdown.raw_grade)}.`}
+                                {`Each component score is calculated from your earned assessment points against total component points and scaled by the component weight (${breakdown.components.reduce((sum, c) => sum + (c.percentage === null
+                                    ? 0
+                                    : Number(c.weight ?? 0)), 0)} total weight of counted components). Together they give your Raw Grade of ${formatScore(breakdown.raw_grade)}.`}
                             </span>
                             <span className="text-slate-500 dark:text-slate-500 leading-relaxed">
-                                Your raw grade percentage is then converted into the official transmuted grade based on the institutional grading table. Assessments without submissions or scores receive 0 points toward the released component grade.
+                                Your raw grade percentage is then converted into the official transmuted grade based on the institutional grading table. An assessment that closed without your submission receives 0 points. A component with no graded work at all is not counted, and its weight is redistributed to the other components.
                             </span>
                         </div>
                     )}

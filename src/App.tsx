@@ -1,3 +1,4 @@
+import ResultDialog from '@components/dialog/ResultDialog';
 import GlobalErrorBoundary from '@components/error/GlobalErrorBoundary';
 import PageLoadingFallback from '@components/loading/PageLoadingFallback';
 import CommonToast from '@components/toast/CommonToast';
@@ -38,6 +39,7 @@ export default function App() {
                     ? <RouterProvider router={appRouter} />
                     : <PageLoadingFallback />}
                 <CommonToast />
+                <ResultDialog />
             </ThemeProvider>
         </GlobalErrorBoundary>
     );

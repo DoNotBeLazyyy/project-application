@@ -175,7 +175,9 @@ export default function GradeBreakdownComponentPanel({ component, defaultExpande
                                 )}
                         </span>
                         <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                            {`${formatScore(component.weighted_score)} / ${component.weight} pts`}
+                            {component.percentage === null
+                                ? 'Not counted (no graded work)'
+                                : `${formatScore(component.weighted_score)} / ${component.weight} pts`}
                         </span>
                     </div>
                 </div>

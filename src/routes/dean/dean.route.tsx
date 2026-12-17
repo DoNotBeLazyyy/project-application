@@ -91,6 +91,12 @@ export const deanRoutes: RouteObject[] = [
             },
             {
                 element: lazyElement(function() {
+                    return import('@pages/dean/student-program-assignment');
+                }),
+                path: 'student-program-assignment'
+            },
+            {
+                element: lazyElement(function() {
                     return import('@pages/dean/faculty-load/FacultyLoadDetailPage');
                 }),
                 path: 'faculty-load/:facultyId'

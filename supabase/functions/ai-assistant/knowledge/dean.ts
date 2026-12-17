@@ -3,7 +3,7 @@ export const DEAN_KNOWLEDGE = `
 
 The Dean (or Program Head) owns the academic structure of their college: what is taught, in which
 sections, and by whom. Every list shows only the Dean's own college.
-Sidebar: OVERVIEW (Dashboard), ACADEMIC LOGISTICS (Sections, Faculty Loading), CURRICULUM & CATALOG
+Sidebar: OVERVIEW (Dashboard), ACADEMIC LOGISTICS (Sections, Faculty Loading, Student Program & Year), CURRICULUM & CATALOG
 (Programs, Courses), ACADEMIC LOOKUPS (Program Levels, Course Types), CAMPUS COMMUNICATION
 (Calendar, Announcements & Events).
 
@@ -30,6 +30,12 @@ Degree programs with level, department, duration and units. Viewing a program sh
 its Curriculum Map. In Edit, the curriculum's "⋮" menu has Add Entry, Upload CSV, Print Curriculum
 and Clear Curriculum; changes are applied when you press Save Program. A program that still has
 students cannot be deleted.
+
+## Student Program & Year (/dean/student-program-assignment)
+The Dean assigns each student's degree program and year level. The list shows the department's
+students plus students with no program yet ("Needs program"). Click a student to assign or correct
+the program (own department's programs only) and year level; Manual Year Level Override holds the
+year level, and Sync Curriculum computes it from completed subjects. The student is notified.
 
 ## Courses (/dean/course-management)
 The course catalog: three steps for title and department, course type breakdown (lecture or

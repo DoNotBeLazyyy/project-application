@@ -85,10 +85,10 @@ interface VerificationFormValues extends ProfileFormValues {
     is_false_info: boolean;
 }
 
-// fn_approve_student_profile_request keeps the current name when first/last name is blank,
-// casts date_of_birth to DATE and year_level to SMALLINT (students CHECK 1-6). program_name is
-// display-only: the function reads program_id, so typing a program name would be silently dropped.
-const READ_ONLY_FIELDS: (keyof ProfileFormValues)[] = ['program_name'];
+// fn_approve_student_profile_request keeps the current name when first/last name is blank and
+// casts date_of_birth to DATE. Program and year level are shown only: the Dean assigns them, so the
+// Registrar's approval keeps the student's own requested values.
+const READ_ONLY_FIELDS: (keyof ProfileFormValues)[] = ['program_name', 'year_level'];
 
 function buildInitialFormValues(request: StudentProfileRequestRow | null): VerificationFormValues {
     return {

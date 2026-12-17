@@ -22,6 +22,7 @@ import {
     updateUser
 } from '@services/user.service';
 import { useAppStore } from '@stores/app.store';
+import { showResultDialog } from '@stores/result-dialog.store';
 import { useToastStore } from '@stores/toast.store';
 import { UserRole } from '@type/app.type';
 import { CsvTemplateColumn } from '@type/bulk-import.type';
@@ -75,6 +76,24 @@ const BULK_IMPORT_TEMPLATE_COLUMNS: CsvTemplateColumn[] = [
         aliases: ['role', 'roles', 'role_code', 'role code', 'user_role', 'user role', 'role_name', 'role name', 'user_type', 'user type']
     }
 ];
+
+function showReactivateResult(errorMessage: string | null, count: number) {
+    if (errorMessage) {
+        showResultDialog({
+            variant: 'error',
+            title: 'Could not reactivate',
+            message: errorMessage
+        });
+        return;
+    }
+    showResultDialog({
+        variant: 'success',
+        title: count === 1
+            ? 'Account reactivated'
+            : `${count} accounts reactivated`,
+        message: 'They can sign in again with their existing password and records.'
+    });
+}
 
 export default function UserManagement() {
     const [searchParams] = useSearchParams();
@@ -248,7 +267,8 @@ export default function UserManagement() {
 
     const handleReactivateSingle = useCallback(function(id: string) {
         return runUserAction(id, async function() {
-            const result = await reactivateUsers([id]);
+            const result = await reactivateUsers([id], { silent: true });
+            showReactivateResult(result.error?.message ?? null, 1);
             if (!result.error) {
                 setActiveFilters((prev) => ({ ...prev } as UserFilterValues));
             }
@@ -283,7 +303,24 @@ export default function UserManagement() {
                 }
             };
         }
-        return deactivateUsers(ids);
+        const result = await deactivateUsers(ids, { silent: true });
+        if (result.error) {
+            showResultDialog({
+                variant: 'error',
+                title: 'Could not deactivate',
+                message: result.error.message
+            });
+        }
+        else {
+            showResultDialog({
+                variant: 'success',
+                title: ids.length === 1
+                    ? 'Account deactivated'
+                    : `${ids.length} accounts deactivated`,
+                message: 'They can no longer sign in. Their records are kept, and you can reactivate them anytime from the Inactive filter.'
+            });
+        }
+        return result;
     }
 
     async function handleBulkReactivate(ids: string[], clearSelection: VoidFunction) {
@@ -292,7 +329,8 @@ export default function UserManagement() {
         }
         setIsBulkReactivating(true);
         try {
-            const result = await reactivateUsers(ids);
+            const result = await reactivateUsers(ids, { silent: true });
+            showReactivateResult(result.error?.message ?? null, ids.length);
             if (!result.error) {
                 clearSelection();
                 setActiveFilters((prev) => ({ ...prev } as UserFilterValues));
@@ -314,16 +352,52 @@ export default function UserManagement() {
         return listUsers(page, size, search, sort, activeFilters);
     }
 
+    async function handleReactivateFromInvite(userId: string) {
+        const result = await reactivateUsers([userId], { silent: true });
+        showReactivateResult(result.error?.message ?? null, 1);
+        if (!result.error) {
+            createMethods.reset();
+            setIsCreateOpen(false);
+            setActiveFilters((prev) => ({ ...prev } as UserFilterValues));
+        }
+    }
+
     async function handleCreateSubmit(values: AddUserFormValues) {
         setIsCreating(true);
         try {
-            const result = await inviteSingleUser(values);
+            const result = await inviteSingleUser(values, { silent: true });
 
             if (!result.error) {
                 createMethods.reset();
 
                 setIsCreateOpen(false);
                 setActiveFilters((prev) => ({ ...prev } as UserFilterValues));
+                showResultDialog({
+                    variant: 'success',
+                    title: 'Account created',
+                    message: `An invitation email was sent to ${values.email.trim()}. They set their password from the link in that email.`
+                });
+            }
+            else if (result.error.code === 'EMAIL_DEACTIVATED' && typeof result.error.details?.user_id === 'string') {
+                const deactivatedUserId = result.error.details.user_id;
+                showResultDialog({
+                    variant: 'info',
+                    title: 'This email belongs to a deactivated account',
+                    message: `${result.error.message} Reactivating keeps the person's existing records.`,
+                    actionLabel: 'Reactivate account',
+                    onAction: function() {
+                        handleReactivateFromInvite(deactivatedUserId);
+                    }
+                });
+            }
+            else {
+                showResultDialog({
+                    variant: 'error',
+                    title: result.error.code === 'EMAIL_REGISTERED'
+                        ? 'Email already registered'
+                        : 'Account not created',
+                    message: result.error.message
+                });
             }
         }
         finally {

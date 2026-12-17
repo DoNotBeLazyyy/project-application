@@ -40,7 +40,7 @@ interface GradeSheetPanelProps {
     calculationFailures?: GradeCalculationFailure[];
     courseCode?: string;
     courseTitle?: string;
-    // Components with no submitted work yet; they count as 0% until something is graded
+    // Components with no graded work yet; they are waived and their weight goes to the others
     emptyComponentNames?: string[];
     gradingPeriodId?: string;
     isEncodingOpen?: boolean;
@@ -87,12 +87,14 @@ export default function GradeSheetPanel({
     onUpdateSpecialGrade
 }: GradeSheetPanelProps) {
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-    const [isCalculateConfirmOpen, setIsCalculateConfirmOpen] = useState(false);
     const hasEmptyComponents = emptyComponentNames.length > 0;
     const emptyComponentList = emptyComponentNames.join(', ');
     const emptyComponentVerb = emptyComponentNames.length === 1
         ? 'has'
         : 'have';
+    const emptyComponentWeightText = emptyComponentNames.length === 1
+        ? 'its weight is'
+        : 'their weights are';
     const [auditEnrollmentId, setAuditEnrollmentId] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [pendingSpecialGrade, setPendingSpecialGrade] = useState<PendingSpecialGrade | null>(null);
@@ -131,13 +133,8 @@ export default function GradeSheetPanel({
         setPendingSpecialGrade(null);
     }
 
-    // Calculating with an empty component is allowed, but only on purpose
+    // An empty component is waived by the calculation, so Calculate needs no extra confirmation
     function handleCalculateClick() {
-        if (hasEmptyComponents) {
-            setIsCalculateConfirmOpen(true);
-            return;
-        }
-
         onCalculate();
     }
 
@@ -257,7 +254,7 @@ export default function GradeSheetPanel({
                 </div>
             )}
 
-            {/* In-progress banner: a component with no graded work still counts as 0% */}
+            {/* Info banner: a component with no graded work is waived, its weight redistributed */}
             {hasEmptyComponents && !isSubmitted && components.length > 0 && (
                 <div className="bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 flex gap-2.5 items-center p-3 rounded-2xl text-sky-900 dark:text-sky-200">
                     <ChartLineUpIcon
@@ -266,11 +263,7 @@ export default function GradeSheetPanel({
                         weight="bold"
                     />
                     <span className="font-medium text-xs sm:text-sm">
-                        Grade in progress: <strong>{emptyComponentList}</strong> {emptyComponentVerb} no graded work yet and count{emptyComponentNames.length === 1
-                            ? 's'
-                            : ''} as 0% for now. Grades below will rise once {emptyComponentNames.length === 1
-                            ? 'it is'
-                            : 'they are'} graded.
+                        <strong>{emptyComponentList}</strong> {emptyComponentVerb} no graded work yet, so {emptyComponentWeightText} redistributed to the other components. Grades below are computed from the graded components only.
                     </span>
                 </div>
             )}
@@ -537,44 +530,15 @@ export default function GradeSheetPanel({
                     }
                 }}
                 mainContent={{
-                    title: hasEmptyComponents
-                        ? 'Submit with ungraded components?'
-                        : 'Submit Grades to Registrar?'
+                    title: 'Submit Grades to Registrar?'
                 }}
                 open={isConfirmOpen}
                 subContent={{
                     title: hasEmptyComponents
-                        ? `${emptyComponentList} ${emptyComponentVerb} no graded work yet and will count as 0% in the official grade. Submit grades for ${periodName ?? 'this grading period'} ${sectionCode ?? ''} to the Registrar anyway? Once submitted, the grade sheet will be locked for review.`
+                        ? `${emptyComponentList} ${emptyComponentVerb} no graded work yet, so ${emptyComponentWeightText} redistributed to the other components in the official grade. Submit grades for ${periodName ?? 'this grading period'} ${sectionCode ?? ''} to the Registrar anyway? Once submitted, the grade sheet will be locked for review.`
                         : `Are you sure you want to submit official grades for ${periodName ?? 'this grading period'} ${sectionCode ?? ''} to the Registrar? Once submitted, the grade sheet will be locked for review.`
                 }}
                 onClose={() => setIsConfirmOpen(false)}
-            />
-
-            {/* Confirm Calculate with empty components */}
-            <ConfirmPromptModal
-                formButtonsProps={{
-                    cancelProps: {
-                        children: 'Cancel',
-                        onClick: () => setIsCalculateConfirmOpen(false)
-                    },
-                    confirmProps: {
-                        children: 'Calculate Anyway',
-                        onClick: function() {
-                            setIsCalculateConfirmOpen(false);
-                            onCalculate();
-                        }
-                    }
-                }}
-                mainContent={{
-                    title: 'Some components have no graded work'
-                }}
-                open={isCalculateConfirmOpen}
-                subContent={{
-                    title: `${emptyComponentList} ${emptyComponentVerb} no graded work yet and will count as 0%, so these grades will be low until ${emptyComponentNames.length === 1
-                        ? 'it is'
-                        : 'they are'} graded. Calculate anyway?`
-                }}
-                onClose={() => setIsCalculateConfirmOpen(false)}
             />
 
             {/* Confirm Special Grade Modal */}

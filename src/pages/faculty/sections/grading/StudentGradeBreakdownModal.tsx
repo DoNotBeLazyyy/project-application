@@ -66,10 +66,13 @@ export default function StudentGradeBreakdownModal({
         };
     }, [open, enrollmentId, gradingPeriodId, reloadKey]);
 
-    // Same formula as fn_calculate_final_grade: each component adds (earned / max) x weight,
-    // and the sum is divided by the total of all weights. A component with nothing counted adds 0.
+    // Same formula as fn_calculate_final_grade: each component adds (earned / max) x weight, and
+    // the sum is divided by the total weight of the counted components. A component with nothing
+    // counted yet (percentage null) is waived, so its weight is redistributed to the others.
     const components = data?.components ?? [];
-    const totalWeight = components.reduce((sum, c) => sum + Number(c.weight ?? 0), 0);
+    const totalWeight = components.reduce((sum, c) => sum + (c.percentage === null
+        ? 0
+        : Number(c.weight ?? 0)), 0);
     const totalWeighted = components.reduce((sum, c) => sum + Number(c.weighted_score ?? 0), 0);
     const computedRaw = totalWeight > 0
         ? Math.min(100, Math.max(0, (totalWeighted / totalWeight) * 100))
@@ -77,10 +80,10 @@ export default function StudentGradeBreakdownModal({
     // The card shows the grade the server saved; the formula below shows how it is computed
     const savedRaw = Number(data?.raw_grade ?? 0);
     const isSavedStale = Boolean(data) && totalWeight > 0 && Math.abs(savedRaw - computedRaw) >= 0.01;
-    // Before submission, an ungraded component (e.g. an exam not yet taken) still counts as 0%
+    // A component with nothing counted yet (e.g. no quizzes given) is waived, not counted as 0%
     const ungradedNames = components.filter((c) => c.percentage === null)
         .map((c) => c.name);
-    const isInProgress = data?.status === 'Draft' && ungradedNames.length > 0;
+    const hasWaivedComponents = ungradedNames.length > 0;
 
     return (
         <CommonModal
@@ -140,15 +143,13 @@ export default function StudentGradeBreakdownModal({
 
                 {data && (
                     <>
-                        {isInProgress && (
+                        {hasWaivedComponents && (
                             <div className="bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 p-3 rounded-xl text-sky-900 dark:text-sky-200 text-xs sm:text-sm">
-                                <strong>Grade in progress:</strong> {ungradedNames.join(', ')} {ungradedNames.length === 1
+                                <strong>Not counted:</strong> {ungradedNames.join(', ')} {ungradedNames.length === 1
                                     ? 'has'
-                                    : 'have'} no graded items yet and count{ungradedNames.length === 1
-                                    ? 's'
-                                    : ''} as 0% for now, so this grade will rise once {ungradedNames.length === 1
-                                    ? 'it is'
-                                    : 'they are'} graded.
+                                    : 'have'} no graded work yet, so {ungradedNames.length === 1
+                                    ? 'its weight is'
+                                    : 'their weights are'} redistributed to the other components.
                             </div>
                         )}
 
@@ -202,7 +203,7 @@ export default function StudentGradeBreakdownModal({
                                         <span key={c.id}>
                                             {c.name}:{' '}
                                             {c.percentage === null
-                                                ? `no graded items yet, counts as 0% × ${c.weight} = 0.00`
+                                                ? `not counted (no graded work), weight ${c.weight} redistributed`
                                                 : `${c.earned_points} / ${c.max_points} = ${c.percentage.toFixed(2)}% × ${c.weight} = ${Number(c.weighted_score)
                                                     .toFixed(2)}`}
                                         </span>
@@ -211,7 +212,7 @@ export default function StudentGradeBreakdownModal({
                                 Sum of weighted scores = {totalWeighted.toFixed(2)}
                                     </span>
                                     <span>
-                                Raw Grade = {totalWeighted.toFixed(2)} ÷ {totalWeight} (total weight) × 100 ={' '}
+                                Raw Grade = {totalWeighted.toFixed(2)} ÷ {totalWeight} (weight of counted components) × 100 ={' '}
                                         <strong className="text-blue-600 dark:text-blue-400">
                                             {computedRaw.toFixed(2)}%
                                         </strong>
@@ -257,7 +258,7 @@ export default function StudentGradeBreakdownModal({
                                                 </div>
                                                 <span className="text-slate-500 dark:text-slate-400 text-xs">
                                                     {comp.percentage === null
-                                                        ? 'No graded items yet, counts as 0%'
+                                                        ? 'Not counted (no graded work)'
                                                         : `Earned ${comp.earned_points} / ${comp.max_points} pts (${pct.toFixed(2)}%)`}
                                                 </span>
                                             </div>
